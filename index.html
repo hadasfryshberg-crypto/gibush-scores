@@ -14,6 +14,9 @@
       --primary: #4f46e5;
       --primary-2: #7c3aed;
       --primary-ink: #ffffff;
+      --ok: #0f766e;
+      --warn: #b45309;
+      --danger: #be123c;
       --radius: 20px;
       --shadow: 0 12px 30px rgba(79, 70, 229, 0.09);
     }
@@ -135,7 +138,11 @@
     .st-3 { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-color: #86efac; }
     .st-4 { background: linear-gradient(135deg, #fefce8 0%, #fef08a 100%); border-color: #fde047; }
 
-    .station-open-btn { all: unset; cursor: pointer; display: block; }
+    .station-open-btn {
+      all: unset;
+      cursor: pointer;
+      display: block;
+    }
     .station-title { font-size: 1.15rem; font-weight: 900; margin-bottom: 3px; }
     .station-lead { color: #334155; font-size: 0.95rem; font-weight: 600; }
 
@@ -193,7 +200,16 @@
       font-size: 0.84rem;
     }
     .btn.reset-btn:hover { background: #ffe4e6; }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn.primary {
+      background: linear-gradient(120deg, var(--primary), var(--primary-2));
+      color: var(--primary-ink);
+      border-color: transparent;
+      width: 100%;
+      padding: 14px;
+      font-size: 1.06rem;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .teams-grid {
       display: grid;
@@ -255,7 +271,6 @@
       font-weight: 900;
       cursor: pointer;
     }
-    .score-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .score-btn.active {
       background: linear-gradient(135deg, #4f46e5, #ec4899);
       color: #fff;
@@ -270,6 +285,7 @@
       border: 1px solid #c7d2fe;
       border-radius: 14px;
       padding: 13px 16px;
+      margin-bottom: 14px;
       font-size: 1.12rem;
       font-weight: 900;
       color: #312e81;
@@ -284,7 +300,6 @@
     }
     .toast.show { display: block; }
     .toast.ok { background: #dcfce7; color: #166534; }
-    .toast.info { background: #e0e7ff; color: #3730a3; }
     .toast.err { background: #ffe4e6; color: #9f1239; }
 
     table {
@@ -354,7 +369,7 @@
           </div>
         </div>
 
-        <div class="criteria-label" id="teamsHint">בחרי קבוצה — כל לחיצה על ניקוד נשמרת אוטומטית:</div>
+        <div class="criteria-label">בחרי קבוצה (✅ = כבר הוזן ניקוד בתחנה זו):</div>
         <div class="teams-grid" id="teamsGrid"></div>
 
         <div class="criteria-block">
@@ -383,9 +398,10 @@
 
         <div class="total-box">
           <span>סה״כ ניקוד בתחנה:</span>
-          <span id="liveTotal">— / 10</span>
+          <span id="liveTotal">0 / 10</span>
         </div>
 
+        <button class="btn primary" id="saveScoreBtn" type="button">שמור ניקוד לגיליון</button>
         <div class="toast" id="toastBox"></div>
       </div>
     </section>
@@ -424,7 +440,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyl47uFjmRO9Sg_KJbjq6nl7UmQz6NxPiHMjOn9Yy5C47U0JSuJg-JVs9xBMnZK_96t/exec";
-    const CACHE_KEY = "gibush_d_scores_cache_v4";
+    const CACHE_KEY = "gibush_d_scores_cache_v2";
 
     const STATIONS = [
       { id: "תחנה 1", name: "תחנה 1", lead: "הדס", theme: "st-1" },
@@ -442,21 +458,16 @@
 
     let state = {
       stationId: null,
-      teamId: null,
-      task: null,
-      teamwork: null,
-      morale: null,
+      teamId: TEAMS[0].id,
+      task: 3,
+      teamwork: 2,
+      morale: 1,
       scores: [],
-      dirtyKeys: new Set(),
-      saveTimer: null,
+      saving: false,
       autoTimer: null
     };
 
     const $ = (id) => document.getElementById(id);
-
-    function keyOf(stationId, teamId) {
-      return `${String(stationId).trim()}||${String(teamId).trim()}`;
-    }
 
     function loadCache() {
       try {
@@ -488,10 +499,7 @@
 
     function findScore(stationId, teamId) {
       return state.scores.find(
-        (s) =>
-          String(s.station).trim() === stationId &&
-          String(s.team).trim() === teamId &&
-          (Number(s.total) > 0 || Number(s.task) > 0 || Number(s.teamwork) > 0 || Number(s.morale) > 0)
+        (s) => String(s.station).trim() === stationId && String(s.team).trim() === teamId
       );
     }
 
@@ -538,36 +546,25 @@
 
     function selectStation(stationId) {
       state.stationId = stationId;
-      state.teamId = null;
-      state.task = null;
-      state.teamwork = null;
-      state.morale = null;
-
       $("stationPickerCard").style.display = "none";
       $("scoringCard").style.display = "block";
-      $("toastBox").className = "toast";
-
       const st = STATIONS.find((s) => s.id === stationId);
       $("activeStationTitle").textContent = st.name;
       $("activeStationLead").textContent = `אחראית: ${st.lead}`;
-      $("teamsHint").textContent = "בחרי קבוצה — כל סימון נשמר אוטומטית (✅ = כבר הוזן):";
-
-      renderTeams();
-      renderScales();
-      updateLiveTotal();
+      selectTeam(state.teamId || TEAMS[0].id);
     }
 
     function selectTeam(teamId) {
       state.teamId = teamId;
       const existing = findScore(state.stationId, teamId);
       if (existing) {
-        state.task = Number(existing.task) || null;
-        state.teamwork = Number(existing.teamwork) || null;
-        state.morale = Number(existing.morale) || null;
+        state.task = Number(existing.task) || 1;
+        state.teamwork = Number(existing.teamwork) || 1;
+        state.morale = Number(existing.morale) || 1;
       } else {
-        state.task = null;
-        state.teamwork = null;
-        state.morale = null;
+        state.task = 3;
+        state.teamwork = 2;
+        state.morale = 1;
       }
       renderTeams();
       renderScales();
@@ -591,76 +588,19 @@
       });
     }
 
-    function onScorePicked(field, value) {
-      if (!state.stationId || !state.teamId) return;
-      state[field] = value;
-      renderScales();
-      updateLiveTotal();
-
-      const allPicked = state.task !== null && state.teamwork !== null && state.morale !== null;
-      if (!allPicked) {
-        showToast("info", "בחרי את כל 3 הקריטריונים לשמירה אוטומטית.");
-        return;
-      }
-
-      const payload = {
-        station: state.stationId,
-        team: state.teamId,
-        task: state.task,
-        teamwork: state.teamwork,
-        morale: state.morale
-      };
-      const total = payload.task + payload.teamwork + payload.morale;
-      const k = keyOf(payload.station, payload.team);
-      state.dirtyKeys.add(k);
-
-      const idx = state.scores.findIndex(
-        (s) => String(s.station).trim() === payload.station && String(s.team).trim() === payload.team
-      );
-      const record = { ...payload, total, updatedAt: new Date().toISOString() };
-      if (idx >= 0) state.scores[idx] = record;
-      else state.scores.push(record);
-
-      saveCache();
-      renderTeams();
-      renderStations();
-      renderLeaderboard();
-      showToast("info", `שומר אוטומטית (${total}/10)...`);
-
-      if (state.saveTimer) clearTimeout(state.saveTimer);
-      state.saveTimer = setTimeout(() => flushSave(payload, k), 350);
-    }
-
-    async function flushSave(payload, k) {
-      try {
-        setBadge("warn", "שומר לגיליון...");
-        await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        state.dirtyKeys.delete(k);
-        const total = payload.task + payload.teamwork + payload.morale;
-        setBadge("ok", "מסונכרן עם Sheets");
-        $("lastSyncText").textContent = `נשמר: ${new Date().toLocaleTimeString("he-IL")}`;
-        showToast("ok", `נשמר! ${payload.team} קיבלה ${total} נקודות ב${payload.station}.`);
-      } catch (_) {
-        setBadge("err", "שגיאת שמירה (נשמר מקומית)");
-        showToast("err", "לא הצלחנו לשלוח לגיליון כרגע — נסי שוב או לחצי רענן.");
-      }
-    }
-
     function buildScale(containerId, maxVal, field) {
       const wrap = $(containerId);
       wrap.innerHTML = "";
-      const disabled = !state.teamId;
       for (let v = 1; v <= maxVal; v++) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `score-btn ${state[field] === v ? "active" : ""}`;
         btn.textContent = String(v);
-        btn.disabled = disabled;
-        btn.addEventListener("click", () => onScorePicked(field, v));
+        btn.addEventListener("click", () => {
+          state[field] = v;
+          renderScales();
+          updateLiveTotal();
+        });
         wrap.appendChild(btn);
       }
     }
@@ -672,9 +612,8 @@
     }
 
     function updateLiveTotal() {
-      const allPicked = state.task !== null && state.teamwork !== null && state.morale !== null;
-      const total = (state.task || 0) + (state.teamwork || 0) + (state.morale || 0);
-      $("liveTotal").textContent = allPicked ? `${total} / 10` : "— / 10";
+      const total = state.task + state.teamwork + state.morale;
+      $("liveTotal").textContent = `${total} / 10`;
     }
 
     function renderLeaderboard() {
@@ -707,10 +646,157 @@
         )
         .join("");
 
-      const filled = STATIONS.reduce(
-        (acc, st) => acc + TEAMS.filter((t) => !!findScore(st.id, t.id)).length,
-        0
-      );
+      const filled = state.scores.length;
       $("detailsSummary").textContent =
         filled === 0
-          ? "א
+          ? "אין עדיין נתונים שמורים."
+          : `נשמרו ${filled} רשומות ניקוד מתוך 16 אפשריות (4 קבוצות × 4 תחנות).`;
+    }
+
+    async function fetchScores() {
+      try {
+        setBadge("warn", "מסנכרן...");
+        const res = await fetch(`${API_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (Array.isArray(data.scores)) {
+          state.scores = data.scores;
+          saveCache();
+        }
+        setBadge("ok", "מסונכרן עם Sheets");
+        $("lastSyncText").textContent = `עודכן: ${new Date().toLocaleTimeString("he-IL")}`;
+        renderStations();
+        if (state.stationId) renderTeams();
+        renderLeaderboard();
+      } catch (_) {
+        setBadge("err", "שגיאת סנכרון (מוצג גיבוי)");
+        renderStations();
+        if (state.stationId) renderTeams();
+        renderLeaderboard();
+      }
+    }
+
+    async function saveScore() {
+      if (!state.stationId || state.saving) return;
+      state.saving = true;
+      $("saveScoreBtn").disabled = true;
+
+      const payload = {
+        station: state.stationId,
+        team: state.teamId,
+        task: state.task,
+        teamwork: state.teamwork,
+        morale: state.morale
+      };
+
+      const total = payload.task + payload.teamwork + payload.morale;
+
+      const idx = state.scores.findIndex(
+        (s) => String(s.station).trim() === payload.station && String(s.team).trim() === payload.team
+      );
+      const record = { ...payload, total, updatedAt: new Date().toISOString() };
+      if (idx >= 0) state.scores[idx] = record;
+      else state.scores.push(record);
+      saveCache();
+      renderTeams();
+      renderStations();
+      renderLeaderboard();
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        showToast("ok", `נשמר! ${payload.team} קיבלה ${total} נקודות ב${payload.station}.`);
+        setTimeout(fetchScores, 800);
+      } catch (_) {
+        showToast("err", "נשמר מקומית, אך הייתה בעיה בשליחה לגיליון. נסי שוב.");
+      } finally {
+        state.saving = false;
+        $("saveScoreBtn").disabled = false;
+      }
+    }
+
+    async function resetStationScores(stationId) {
+      const ok = window.confirm(`לאפס את כל הניקוד של ${stationId} (כל 4 הקבוצות)?`);
+      if (!ok) return;
+
+      state.scores = state.scores.filter((s) => String(s.station).trim() !== stationId);
+      saveCache();
+      renderStations();
+      if (state.stationId === stationId) {
+        selectTeam(state.teamId || TEAMS[0].id);
+        showToast("ok", `הניקוד של ${stationId} אופס.`);
+      }
+      renderLeaderboard();
+
+      try {
+        await Promise.all(
+          TEAMS.map((team) =>
+            fetch(API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                station: stationId,
+                team: team.id,
+                task: 0,
+                teamwork: 0,
+                morale: 0
+              })
+            })
+          )
+        );
+        setTimeout(fetchScores, 800);
+      } catch (_) {
+        setBadge("err", "האיפוס נשמר מקומית; בדקי את הגיליון");
+      }
+    }
+
+    function setupAutoSync() {
+      if (state.autoTimer) clearInterval(state.autoTimer);
+      if ($("autoSyncToggle").checked) {
+        state.autoTimer = setInterval(fetchScores, 8000);
+      }
+    }
+
+    $("resetActiveStationBtn").addEventListener("click", () => {
+      if (state.stationId) resetStationScores(state.stationId);
+    });
+
+    $("backToStationsBtn").addEventListener("click", () => {
+      state.stationId = null;
+      $("scoringCard").style.display = "none";
+      $("stationPickerCard").style.display = "block";
+      $("toastBox").className = "toast";
+      renderStations();
+    });
+
+    $("saveScoreBtn").addEventListener("click", saveScore);
+    $("refreshBtn").addEventListener("click", fetchScores);
+    $("autoSyncToggle").addEventListener("change", setupAutoSync);
+
+    $("tabEntry").addEventListener("click", () => {
+      $("tabEntry").classList.add("active");
+      $("tabBoard").classList.remove("active");
+      $("viewEntry").style.display = "block";
+      $("viewBoard").style.display = "none";
+    });
+
+    $("tabBoard").addEventListener("click", () => {
+      $("tabBoard").classList.add("active");
+      $("tabEntry").classList.remove("active");
+      $("viewBoard").style.display = "block";
+      $("viewEntry").style.display = "none";
+      renderLeaderboard();
+      fetchScores();
+    });
+
+    loadCache();
+    renderStations();
+    renderLeaderboard();
+    fetchScores();
+    setupAutoSync();
+  </script>
+</body>
+</html>
