@@ -6,41 +6,43 @@
   <title>ניקוד פעילות גיבוש – כיתה ד'</title>
   <style>
     :root {
-      --bg: #f6f7fb;
-      --card: #ffffff;
+      --bg-grad: linear-gradient(135deg, #eef2ff 0%, #fdf2f8 48%, #ecfdf5 100%);
+      --card: rgba(255, 255, 255, 0.94);
       --text: #1b2230;
       --muted: #5c667a;
-      --border: #e2e6ef;
-      --primary: #3b5bdb;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-2: #7c3aed;
       --primary-ink: #ffffff;
-      --ok: #1b8a5a;
+      --ok: #0f766e;
       --warn: #b45309;
-      --danger: #c92a2a;
-      --radius: 16px;
-      --shadow: 0 8px 24px rgba(27, 34, 48, 0.06);
+      --danger: #be123c;
+      --radius: 20px;
+      --shadow: 0 12px 30px rgba(79, 70, 229, 0.09);
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Heebo", Arial, sans-serif;
-      background: var(--bg);
+      background: var(--bg-grad);
+      min-height: 100vh;
       color: var(--text);
       line-height: 1.45;
     }
 
     .app {
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto;
-      padding: 16px 14px 48px;
+      padding: 16px 14px 56px;
     }
 
     header {
-      background: var(--card);
-      border: 1px solid var(--border);
+      background: linear-gradient(120deg, #4f46e5 0%, #7c3aed 55%, #ec4899 100%);
+      color: #fff;
       border-radius: var(--radius);
-      padding: 16px 18px;
-      box-shadow: var(--shadow);
+      padding: 18px 20px;
+      box-shadow: 0 14px 32px rgba(79, 70, 229, 0.22);
       margin-bottom: 14px;
     }
 
@@ -52,16 +54,8 @@
       flex-wrap: wrap;
     }
 
-    h1 {
-      margin: 0;
-      font-size: 1.3rem;
-    }
-
-    .subtitle {
-      margin: 4px 0 0;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
+    h1 { margin: 0; font-size: 1.38rem; font-weight: 900; }
+    .subtitle { margin: 4px 0 0; opacity: 0.92; font-size: 0.93rem; }
 
     .status-bar {
       display: flex;
@@ -76,15 +70,18 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
-      background: #eef2ff;
-      color: var(--primary);
-      font-weight: 600;
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-weight: 700;
+      backdrop-filter: blur(4px);
     }
-    .badge.ok { background: #e6f6ee; color: var(--ok); }
-    .badge.warn { background: #fef3c7; color: var(--warn); }
-    .badge.err { background: #ffe3e3; color: var(--danger); }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.warn { background: #fef3c7; color: #92400e; }
+    .badge.err { background: #ffe4e6; color: #9f1239; }
+
+    .header-muted { color: rgba(255, 255, 255, 0.9); font-size: 0.86rem; }
 
     nav {
       display: grid;
@@ -94,19 +91,19 @@
     }
 
     .tab-btn {
-      border: 1px solid var(--border);
+      border: 2px solid transparent;
       background: var(--card);
       color: var(--text);
       padding: 12px 14px;
-      border-radius: 12px;
+      border-radius: 14px;
       font-size: 1rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
+      box-shadow: var(--shadow);
     }
     .tab-btn.active {
-      background: var(--primary);
+      background: linear-gradient(120deg, var(--primary), var(--primary-2));
       color: var(--primary-ink);
-      border-color: var(--primary);
     }
 
     .card {
@@ -120,22 +117,56 @@
 
     .stations-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 12px;
     }
 
-    .station-btn {
-      text-align: right;
-      background: #f9fafe;
-      border: 2px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      cursor: pointer;
-      transition: transform 0.08s ease, border-color 0.15s ease;
+    .station-card-wrap {
+      border-radius: 16px;
+      padding: 14px;
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
-    .station-btn:hover { transform: translateY(-1px); border-color: var(--primary); }
-    .station-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 4px; }
-    .station-lead { color: var(--muted); font-size: 0.95rem; }
+    .station-card-wrap:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(0, 0, 0, 0.08); }
+
+    .st-1 { background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%); border-color: #fda4af; }
+    .st-2 { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-color: #93c5fd; }
+    .st-3 { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-color: #86efac; }
+    .st-4 { background: linear-gradient(135deg, #fefce8 0%, #fef08a 100%); border-color: #fde047; }
+
+    .station-open-btn {
+      all: unset;
+      cursor: pointer;
+      display: block;
+    }
+    .station-title { font-size: 1.15rem; font-weight: 900; margin-bottom: 3px; }
+    .station-lead { color: #334155; font-size: 0.95rem; font-weight: 600; }
+
+    .progress-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.75);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #ec4899);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .station-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+    }
 
     .row-between {
       display: flex;
@@ -148,21 +179,35 @@
 
     .btn {
       border: 1px solid var(--border);
-      background: var(--card);
+      background: #ffffff;
       color: var(--text);
-      padding: 10px 14px;
-      border-radius: 10px;
+      padding: 9px 13px;
+      border-radius: 12px;
       font-weight: 700;
       cursor: pointer;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
+    .btn.soft-light {
+      background: rgba(255, 255, 255, 0.92);
+      color: #312e81;
+      border-color: transparent;
+    }
+    .btn.reset-btn {
+      background: #fff1f2;
+      color: #be123c;
+      border-color: #fecdd3;
+      padding: 7px 11px;
+      font-size: 0.84rem;
+    }
+    .btn.reset-btn:hover { background: #ffe4e6; }
     .btn.primary {
-      background: var(--primary);
+      background: linear-gradient(120deg, var(--primary), var(--primary-2));
       color: var(--primary-ink);
-      border-color: var(--primary);
+      border-color: transparent;
       width: 100%;
       padding: 14px;
-      font-size: 1.05rem;
+      font-size: 1.06rem;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
     }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
@@ -178,32 +223,36 @@
       align-items: center;
       justify-content: space-between;
       padding: 12px 14px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      background: var(--card);
+      border-radius: 14px;
+      border: 2px solid transparent;
       font-weight: 800;
       font-size: 1rem;
       cursor: pointer;
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
     }
+    .team-btn.red { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .team-btn.blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+    .team-btn.green { background: linear-gradient(135deg, #22c55e, #15803d); }
+    .team-btn.yellow { background: linear-gradient(135deg, #f59e0b, #d97706); }
     .team-btn.selected {
-      border-color: var(--text);
-      box-shadow: 0 0 0 2px rgba(27, 34, 48, 0.14);
+      outline: 3px solid #0f172a;
+      transform: scale(1.01);
     }
 
     .color-dot {
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       display: inline-block;
       margin-left: 8px;
       vertical-align: middle;
+      border: 2px solid rgba(255, 255, 255, 0.85);
     }
 
-    .criteria-block {
-      margin-bottom: 16px;
-    }
+    .criteria-block { margin-bottom: 16px; }
     .criteria-label {
-      font-weight: 700;
+      font-weight: 800;
       margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
@@ -215,42 +264,43 @@
     }
     .score-btn {
       padding: 12px 0;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: #f9fafe;
-      font-size: 1.05rem;
-      font-weight: 800;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 1.06rem;
+      font-weight: 900;
       cursor: pointer;
     }
     .score-btn.active {
-      background: var(--primary);
-      color: var(--primary-ink);
-      border-color: var(--primary);
+      background: linear-gradient(135deg, #4f46e5, #ec4899);
+      color: #fff;
+      border-color: transparent;
     }
 
     .total-box {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #f1f5ff;
-      border: 1px solid #cdd8ff;
-      border-radius: 12px;
-      padding: 12px 16px;
+      background: linear-gradient(120deg, #eef2ff, #fae8ff);
+      border: 1px solid #c7d2fe;
+      border-radius: 14px;
+      padding: 13px 16px;
       margin-bottom: 14px;
-      font-size: 1.1rem;
-      font-weight: 800;
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #312e81;
     }
 
     .toast {
       margin-top: 10px;
       padding: 10px 12px;
-      border-radius: 10px;
-      font-weight: 600;
+      border-radius: 12px;
+      font-weight: 700;
       display: none;
     }
     .toast.show { display: block; }
-    .toast.ok { background: #e6f6ee; color: var(--ok); }
-    .toast.err { background: #ffe3e3; color: var(--danger); }
+    .toast.ok { background: #dcfce7; color: #166534; }
+    .toast.err { background: #ffe4e6; color: #9f1239; }
 
     table {
       width: 100%;
@@ -265,14 +315,15 @@
     th { color: var(--muted); font-size: 0.85rem; }
     .rank-pill {
       display: inline-block;
-      min-width: 26px;
+      min-width: 28px;
       text-align: center;
-      padding: 2px 7px;
+      padding: 3px 8px;
       border-radius: 999px;
-      background: #eef2ff;
-      font-weight: 800;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-weight: 900;
     }
-    .muted { color: var(--muted); font-size: 0.88rem; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
   </style>
 </head>
 <body>
@@ -283,12 +334,12 @@
           <h1>פעילות גיבוש – כיתה ד'</h1>
           <p class="subtitle">4 תחנות · 4 קבוצות צבע · ניקוד עד 10 לתחנה (40 סה״כ)</p>
         </div>
-        <button class="btn" id="refreshBtn" type="button">רענן נתונים</button>
+        <button class="btn soft-light" id="refreshBtn" type="button">רענן נתונים</button>
       </div>
       <div class="status-bar">
         <span class="badge warn" id="syncBadge">מתחבר לגיליון...</span>
-        <span class="muted" id="lastSyncText"></span>
-        <label class="muted" style="margin-right:auto; cursor:pointer;">
+        <span class="header-muted" id="lastSyncText"></span>
+        <label class="header-muted" style="margin-right:auto; cursor:pointer;">
           <input type="checkbox" id="autoSyncToggle" checked /> רענון אוטומטי
         </label>
       </div>
@@ -302,7 +353,7 @@
     <!-- מסך הזנת ניקוד -->
     <section id="viewEntry">
       <div class="card" id="stationPickerCard">
-        <h2 style="margin:0 0 12px; font-size:1.1rem;">בחרי את התחנה שלך:</h2>
+        <h2 style="margin:0 0 12px; font-size:1.12rem;">בחרי את התחנה שלך:</h2>
         <div class="stations-grid" id="stationsGrid"></div>
       </div>
 
@@ -310,9 +361,12 @@
         <div class="row-between">
           <div>
             <div class="station-title" id="activeStationTitle"></div>
-            <div class="muted" id="activeStationLead"></div>
+            <div class="station-lead" id="activeStationLead"></div>
           </div>
-          <button class="btn" id="backToStationsBtn" type="button">החלף תחנה</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn reset-btn" id="resetActiveStationBtn" type="button">אפס ניקוד תחנה</button>
+            <button class="btn" id="backToStationsBtn" type="button">החלף תחנה</button>
+          </div>
         </div>
 
         <div class="criteria-label">בחרי קבוצה (✅ = כבר הוזן ניקוד בתחנה זו):</div>
@@ -386,20 +440,20 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyl47uFjmRO9Sg_KJbjq6nl7UmQz6NxPiHMjOn9Yy5C47U0JSuJg-JVs9xBMnZK_96t/exec";
-    const CACHE_KEY = "gibush_d_scores_cache_v1";
+    const CACHE_KEY = "gibush_d_scores_cache_v2";
 
     const STATIONS = [
-      { id: "תחנה 1", name: "תחנה 1", lead: "הדס" },
-      { id: "תחנה 2", name: "תחנה 2", lead: "אלה" },
-      { id: "תחנה 3", name: "תחנה 3", lead: "שירי וליהי" },
-      { id: "תחנה 4", name: "תחנה 4", lead: "לינוי" }
+      { id: "תחנה 1", name: "תחנה 1", lead: "הדס", theme: "st-1" },
+      { id: "תחנה 2", name: "תחנה 2", lead: "אלה", theme: "st-2" },
+      { id: "תחנה 3", name: "תחנה 3", lead: "שירי וליהי", theme: "st-3" },
+      { id: "תחנה 4", name: "תחנה 4", lead: "לינוי", theme: "st-4" }
     ];
 
     const TEAMS = [
-      { id: "אדום", label: "קבוצה אדומה", color: "#e03131" },
-      { id: "כחול", label: "קבוצה כחולה", color: "#1971c2" },
-      { id: "ירוק", label: "קבוצה ירוקה", color: "#2f9e44" },
-      { id: "צהוב", label: "קבוצה צהובה", color: "#f08c00" }
+      { id: "אדום", label: "קבוצה אדומה", color: "#ef4444", cls: "red" },
+      { id: "כחול", label: "קבוצה כחולה", color: "#3b82f6", cls: "blue" },
+      { id: "ירוק", label: "קבוצה ירוקה", color: "#22c55e", cls: "green" },
+      { id: "צהוב", label: "קבוצה צהובה", color: "#f59e0b", cls: "yellow" }
     ];
 
     let state = {
@@ -454,16 +508,39 @@
       grid.innerHTML = "";
       STATIONS.forEach((st) => {
         const count = TEAMS.filter((t) => !!findScore(st.id, t.id)).length;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "station-btn";
-        btn.innerHTML = `
+        const pct = Math.round((count / TEAMS.length) * 100);
+
+        const wrap = document.createElement("div");
+        wrap.className = `station-card-wrap ${st.theme}`;
+
+        const openBtn = document.createElement("button");
+        openBtn.type = "button";
+        openBtn.className = "station-open-btn";
+        openBtn.innerHTML = `
           <div class="station-title">${st.name}</div>
           <div class="station-lead">אחראית: ${st.lead}</div>
           <div class="muted" style="margin-top:6px;">הוזן עבור ${count}/4 קבוצות</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
         `;
-        btn.addEventListener("click", () => selectStation(st.id));
-        grid.appendChild(btn);
+        openBtn.addEventListener("click", () => selectStation(st.id));
+
+        const actions = document.createElement("div");
+        actions.className = "station-actions";
+
+        const resetBtn = document.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.className = "btn reset-btn";
+        resetBtn.textContent = "אפס ניקוד תחנה";
+        resetBtn.disabled = count === 0;
+        resetBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          resetStationScores(st.id);
+        });
+
+        actions.appendChild(resetBtn);
+        wrap.appendChild(openBtn);
+        wrap.appendChild(actions);
+        grid.appendChild(wrap);
       });
     }
 
@@ -501,7 +578,7 @@
         const hasScore = !!findScore(state.stationId, team.id);
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `team-btn ${state.teamId === team.id ? "selected" : ""}`;
+        btn.className = `team-btn ${team.cls} ${state.teamId === team.id ? "selected" : ""}`;
         btn.innerHTML = `
           <span><span class="color-dot" style="background:${team.color}"></span>${team.label}</span>
           <span>${hasScore ? "✅" : ""}</span>
@@ -591,7 +668,7 @@
         renderStations();
         if (state.stationId) renderTeams();
         renderLeaderboard();
-      } catch (err) {
+      } catch (_) {
         setBadge("err", "שגיאת סנכרון (מוצג גיבוי)");
         renderStations();
         if (state.stationId) renderTeams();
@@ -614,7 +691,6 @@
 
       const total = payload.task + payload.teamwork + payload.morale;
 
-      // עדכון אופטימי מקומי
       const idx = state.scores.findIndex(
         (s) => String(s.station).trim() === payload.station && String(s.team).trim() === payload.team
       );
@@ -634,11 +710,46 @@
         });
         showToast("ok", `נשמר! ${payload.team} קיבלה ${total} נקודות ב${payload.station}.`);
         setTimeout(fetchScores, 800);
-      } catch (err) {
+      } catch (_) {
         showToast("err", "נשמר מקומית, אך הייתה בעיה בשליחה לגיליון. נסי שוב.");
       } finally {
         state.saving = false;
         $("saveScoreBtn").disabled = false;
+      }
+    }
+
+    async function resetStationScores(stationId) {
+      const ok = window.confirm(`לאפס את כל הניקוד של ${stationId} (כל 4 הקבוצות)?`);
+      if (!ok) return;
+
+      state.scores = state.scores.filter((s) => String(s.station).trim() !== stationId);
+      saveCache();
+      renderStations();
+      if (state.stationId === stationId) {
+        selectTeam(state.teamId || TEAMS[0].id);
+        showToast("ok", `הניקוד של ${stationId} אופס.`);
+      }
+      renderLeaderboard();
+
+      try {
+        await Promise.all(
+          TEAMS.map((team) =>
+            fetch(API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                station: stationId,
+                team: team.id,
+                task: 0,
+                teamwork: 0,
+                morale: 0
+              })
+            })
+          )
+        );
+        setTimeout(fetchScores, 800);
+      } catch (_) {
+        setBadge("err", "האיפוס נשמר מקומית; בדקי את הגיליון");
       }
     }
 
@@ -649,7 +760,10 @@
       }
     }
 
-    // אירועים
+    $("resetActiveStationBtn").addEventListener("click", () => {
+      if (state.stationId) resetStationScores(state.stationId);
+    });
+
     $("backToStationsBtn").addEventListener("click", () => {
       state.stationId = null;
       $("scoringCard").style.display = "none";
@@ -678,7 +792,6 @@
       fetchScores();
     });
 
-    // אתחול
     loadCache();
     renderStations();
     renderLeaderboard();
