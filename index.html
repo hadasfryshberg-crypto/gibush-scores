@@ -498,9 +498,12 @@
     }
 
     function findScore(stationId, teamId) {
-      return state.scores.find(
-        (s) => String(s.station).trim() === stationId && String(s.team).trim() === teamId
-      );
+  return state.scores.find(
+    (s) =>
+      String(s.station).trim() === stationId &&
+      String(s.team).trim() === teamId &&
+      (Number(s.total) > 0 || Number(s.task) > 0 || Number(s.teamwork) > 0 || Number(s.morale) > 0)
+    );
     }
 
     function renderStations() {
