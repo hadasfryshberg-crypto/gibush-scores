@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>יום גיבוש כיתה ד'</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Rubik (Hebrew friendly, playful & modern) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Rubik', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Rubik', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0e7ff 50%, #fdf2f8 100%);
+            min-height: 100vh;
+        }
+        .btn-bounce:active {
+            transform: scale(0.95);
+        }
+        .score-btn {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .score-btn.selected {
+            transform: scale(1.06);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15), 0 4px 6px -2px rgba(0, 0, 0, 0.08);
+        }
+        /* Hide scrollbars nicely */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-24">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md shadow-sm border-b border-indigo-100">
+        <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🎉</span>
+                <div>
+                    <h1 class="text-lg font-extrabold text-indigo-900 leading-tight">יום גיבוש כיתה ד'</h1>
+                    <p class="text-xs font-medium text-indigo-500" id="sync-status">מתחבר לסנכרון חי...</p>
+                </div>
+            </div>
+            <div id="header-station-badge" class="hidden">
+                <button onclick="navigateTo('home')" class="flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-full text-sm font-bold btn-bounce transition">
+                    <span>החלף תחנה</span>
+                    <span>↩</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main App Container -->
+    <main class="max-w-lg mx-auto px-4 pt-5 pb-6">
+
+        <!-- VIEW 1: Home / Station Selection -->
+        <section id="view-home" class="space-y-5">
+            <div class="text-center space-y-1 mb-6">
+                <h2 class="text-2xl font-extrabold text-slate-800">בחרו את התחנה שלכן 👇</h2>
+                <p class="text-sm text-slate-600">לחצו על התחנה כדי להתחיל להזין ניקוד לקבוצות</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4" id="stations-grid">
+                <!-- Station cards injected by JS -->
+            </div>
+
+            <!-- Quick preview card of teams -->
+            <div class="bg-white/70 rounded-2xl p-4 border border-white shadow-sm mt-6">
+                <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3 text-center">הקבוצות המשתתפות</h3>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="flex items-center gap-2 bg-red-50 border border-red-100 rounded-xl px-3 py-2">
+                        <span class="w-4 h-4 rounded-full bg-red-500 shadow-inner"></span>
+                        <span class="text-sm font-bold text-red-900">הקבוצה האדומה</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-blue-50 border border-blue-100 rounded-xl px-3 py-2">
+                        <span class="w-4 h-4 rounded-full bg-blue-500 shadow-inner"></span>
+                        <span class="text-sm font-bold text-blue-900">הקבוצה הכחולה</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">
+                        <span class="w-4 h-4 rounded-full bg-emerald-500 shadow-inner"></span>
+                        <span class="text-sm font-bold text-emerald-900">הקבוצה הירוקה</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-yellow-50 border border-yellow-200 rounded-xl px-3 py-2">
+                        <span class="w-4 h-4 rounded-full bg-yellow-400 shadow-inner"></span>
+                        <span class="text-sm font-bold text-yellow-900">הקבוצה הצהובה</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: Scoring Screen -->
+        <section id="view-scoring" class="hidden space-y-5">
+            <!-- Selected Station Banner -->
+            <div id="station-banner" class="rounded-2xl p-4 text-white shadow-md flex items-center justify-between">
+                <div>
+                    <div class="text-xs font-bold opacity-90" id="scoring-station-num">תחנה 1</div>
+                    <h2 class="text-2xl font-extrabold" id="scoring-station-leaders">הדס</h2>
+                </div>
+                <div class="text-4xl" id="scoring-station-icon">🎯</div>
+            </div>
+
+            <!-- Team Selector -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <label class="block text-sm font-bold text-slate-700 mb-3">1. בחרו קבוצה:</label>
+                <div class="grid grid-cols-2 gap-3" id="team-selector">
+                    <!-- Team buttons injected by JS -->
+                </div>
+            </div>
+
+            <!-- Scoring Controls (Shown once a team is selected) -->
+            <div id="scoring-form-container" class="hidden space-y-4">
+                
+                <!-- Edit Indicator -->
+                <div id="editing-badge" class="hidden bg-amber-50 border border-amber-200 text-amber-800 px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-2">
+                    <span>✏️</span>
+                    <span>לקבוצה זו כבר הוזן ניקוד בתחנה. ניתן לעדכן ולשמור מחדש.</span>
+                </div>
+
+                <!-- Parameter 1: Task Success (1-5) -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-base font-bold text-slate-800">🏆 הצלחה במשימה</span>
+                        <span class="text-xs font-bold bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-full">1–5 נק'</span>
+                    </div>
+                    <div class="grid grid-cols-5 gap-2" id="score-task">
+                        <!-- Buttons 1-5 -->
+                    </div>
+                </div>
+
+                <!-- Parameter 2: Teamwork (1-3) -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-base font-bold text-slate-800">🤝 עבודת צוות</span>
+                        <span class="text-xs font-bold bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-full">1–3 נק'</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5" id="score-teamwork">
+                        <!-- Buttons 1-3 -->
+                    </div>
+                </div>
+
+                <!-- Parameter 3: Morale (1-2) -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-base font-bold text-slate-800">📣 מורל קבוצתי</span>
+                        <span class="text-xs font-bold bg-pink-50 text-pink-600 px-2.5 py-1 rounded-full">1–2 נק'</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3" id="score-morale">
+                        <!-- Buttons 1-2 -->
+                    </div>
+                </div>
+
+                <!-- Total Score Card & Save Button -->
+                <div class="bg-gradient-to-l from-indigo-600 to-purple-600 rounded-2xl p-5 text-white shadow-lg space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-base font-bold opacity-95">סה"כ נקודות לקבוצה:</span>
+                        <div class="flex items-baseline gap-1">
+                            <span id="live-total" class="text-4xl font-extrabold">0</span>
+                            <span class="text-lg font-bold opacity-80">/ 10</span>
+                        </div>
+                    </div>
+                    <button id="save-score-btn" onclick="saveCurrentScore()" class="w-full bg-white text-indigo-700 hover:bg-indigo-50 font-extrabold text-lg py-3.5 rounded-xl shadow-md btn-bounce transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+                        <span>💾</span>
+                        <span>שמור ניקוד</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Prompt when no team selected -->
+            <div id="select-team-prompt" class="bg-white/60 border-2 border-dashed border-indigo-200 rounded-2xl p-8 text-center text-indigo-900/70">
+                <div class="text-4xl mb-2">👆</div>
+                <p class="font-bold">בחרו אחת מהקבוצות למעלה כדי להזין ניקוד</p>
+            </div>
+        </section>
+
+        <!-- VIEW 3: Leaderboard -->
+        <section id="view-leaderboard" class="hidden space-y-5">
+            <div class="text-center space-y-1">
+                <h2 class="text-2xl font-extrabold text-slate-800">🏆 לוח תוצאות חי</h2>
+                <p class="text-sm text-slate-600">מתעדכן אוטומטית מכל התחנות (מתוך 40 נקודות)</p>
+            </div>
+
+            <div id="leaderboard-list" class="space-y-3.5">
+                <!-- Leaderboard cards injected by JS -->
+            </div>
+
+            <!-- Progress summary -->
+            <div class="bg-white/80 rounded-2xl p-4 border border-slate-100 shadow-sm text-center">
+                <p class="text-sm font-medium text-slate-600">
+                    הוזנו <span id="total-entries-count" class="font-extrabold text-indigo-600">0</span> מתוך <span class="font-extrabold">16</span> תוצאות אפשריות
+                </p>
+                <div class="w-full bg-slate-200 rounded-full h-2.5 mt-2 overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-l from-indigo-500 to-purple-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Discreet Reset Button -->
+            <div class="pt-4 text-center">
+                <button onclick="openResetModal()" class="text-xs font-medium text-slate-400 hover:text-red-500 underline underline-offset-4 transition px-3 py-2">
+                    אפס תוצאות (לבדיקות לפני הפעילות)
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg z-40">
+        <div class="max-w-lg mx-auto grid grid-cols-2">
+            <button id="nav-stations" onclick="navigateTo('stations')" class="flex flex-col items-center justify-center py-2.5 text-indigo-600 font-bold transition btn-bounce">
+                <span class="text-xl mb-0.5">🎯</span>
+                <span class="text-xs">תחנות וניקוד</span>
+            </button>
+            <button id="nav-leaderboard" onclick="navigateTo('leaderboard')" class="flex flex-col items-center justify-center py-2.5 text-slate-400 font-bold transition btn-bounce">
+                <span class="text-xl mb-0.5">🏆</span>
+                <span class="text-xs">לוח תוצאות</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-4">
+        <div class="bg-emerald-600 text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-sm flex items-center gap-2 whitespace-nowrap">
+            <span class="text-lg">✅</span>
+            <span id="toast-message">הניקוד נשמר בהצלחה!</span>
+        </div>
+    </div>
+
+    <!-- Custom Reset Confirmation Modal (No native confirm/alert) -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-center">
+            <div class="text-4xl">⚠️</div>
+            <h3 class="text-xl font-extrabold text-slate-800">לאפס את כל התוצאות?</h3>
+            <p class="text-sm text-slate-600">פעולה זו תמחק את כל הניקוד שנשמר בכל התחנות עבור כל הקבוצות. לא ניתן לבטל פעולה זו.</p>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button onclick="closeResetModal()" class="py-3 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200 transition btn-bounce">
+                    ביטול
+                </button>
+                <button id="confirm-reset-btn" onclick="confirmResetAll()" class="py-3 rounded-xl bg-red-500 text-white font-bold hover:bg-red-600 transition btn-bounce">
+                    כן, אפס הכל
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK & Application Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Static Configuration Data
+        const STATIONS = [
+            { id: '1', name: 'תחנה 1', leaders: 'הדס', icon: '🎯', gradient: 'from-rose-500 to-orange-500', bgLight: 'bg-rose-50', border: 'border-rose-200', text: 'text-rose-700' },
+            { id: '2', name: 'תחנה 2', leaders: 'אלה', icon: '🧩', gradient: 'from-blue-500 to-cyan-500', bgLight: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-700' },
+            { id: '3', name: 'תחנה 3', leaders: 'שירי וליהי', icon: '⚡', gradient: 'from-emerald-500 to-teal-500', bgLight: 'bg-emerald-50', border: 'border-emerald-200', text: 'text-emerald-700' },
+            { id: '4', name: 'תחנה 4', leaders: 'לינוי', icon: '🎨', gradient: 'from-purple-500 to-pink-500', bgLight: 'bg-purple-50', border: 'border-purple-200', text: 'text-purple-700' }
+        ];
+
+        const TEAMS = [
+            { id: 'red', name: 'הקבוצה האדומה', shortName: 'אדומה', color: '#ef4444', bgLight: 'bg-red-50', border: 'border-red-300', ring: 'ring-red-500', text: 'text-red-800', badge: 'bg-red-500' },
+            { id: 'blue', name: 'הקבוצה הכחולה', shortName: 'כחולה', color: '#3b82f6', bgLight: 'bg-blue-50', border: 'border-blue-300', ring: 'ring-blue-500', text: 'text-blue-800', badge: 'bg-blue-500' },
+            { id: 'green', name: 'הקבוצה הירוקה', shortName: 'ירוקה', color: '#10b981', bgLight: 'bg-emerald-50', border: 'border-emerald-300', ring: 'ring-emerald-500', text: 'text-emerald-800', badge: 'bg-emerald-500' },
+            { id: 'yellow', name: 'הקבוצה הצהובה', shortName: 'צהובה', color: '#eab308', bgLight: 'bg-yellow-50', border: 'border-yellow-400', ring: 'ring-yellow-500', text: 'text-yellow-900', badge: 'bg-yellow-400' }
+        ];
+
+        // App State
+        let scoresMap = {}; // Key: `${stationId}_${teamId}` -> { stationId, teamId, task, teamwork, morale, total, updatedAt }
+        let currentView = 'home'; // 'home' | 'scoring' | 'leaderboard'
+        let selectedStationId = null;
+        let selectedTeamId = null;
+        let currentForm = { task: 0, teamwork: 0, morale: 0 };
+
+        // Firebase Globals
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'gibush-grade-4';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        async function initFirebase() {
+            const syncStatusEl = document.getElementById('sync-status');
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    throw new Error('Firebase config missing');
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // RULE 3: Authenticate FIRST before any Firestore query
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+
+                if (!currentUser) return;
+
+                syncStatusEl.textContent = '● מחובר בזמן אמת';
+                syncStatusEl.className = 'text-xs font-bold text-emerald-600';
+
+                // RULE 1: Strict public path for shared leaderboard & scores
+                const scoresCol = collection(db, 'artifacts', appId, 'public', 'data', 'scores');
+
+                // Listen in real time
+                onSnapshot(
+                    scoresCol,
+                    (snapshot) => {
+                        const updated = {};
+                        snapshot.forEach((docSnap) => {
+                            updated[docSnap.id] = docSnap.data();
+                        });
+                        scoresMap = updated;
+                        renderAllDynamicUI();
+                    },
+                    (error) => {
+                        console.error('Firestore listen error:', error);
+                        syncStatusEl.textContent = 'שגיאה בסנכרון נתונים';
+                        syncStatusEl.className = 'text-xs font-bold text-red-500';
+                    }
+                );
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                syncStatusEl.textContent = 'מצב מקומי (ללא סנכרון)';
+                syncStatusEl.className = 'text-xs font-medium text-amber-600';
+            }
+        }
+
+        // Render Station Selection Cards
+        function renderStationsGrid() {
+            const grid = document.getElementById('stations-grid');
+            grid.innerHTML = STATIONS.map(st => {
+                // Count how many teams already scored in this station
+                const scoredCount = TEAMS.filter(t => scoresMap[`${st.id}_${t.id}`]).length;
+                const allDone = scoredCount === TEAMS.length;
+
+                return `
+                    <button onclick="selectStation('${st.id}')" class="w-full text-right bg-gradient-to-l ${st.gradient} text-white rounded-2xl p-5 shadow-md hover:shadow-lg btn-bounce transition flex items-center justify-between">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold bg-white/25 px-2.5 py-0.5 rounded-full">${st.name}</span>
+                                ${allDone ? `<span class="text-xs font-bold bg-white text-emerald-700 px-2 py-0.5 rounded-full">הכל הוזן ✅</span>` : `<span class="text-xs font-medium opacity-90">${scoredCount}/4 קבוצות</span>`}
+                            </div>
+                            <div class="text-2xl font-extrabold">${st.leaders}</div>
+                        </div>
+                        <div class="text-4xl bg-white/20 w-14 h-14 rounded-2xl flex items-center justify-center shadow-inner">
+                            ${st.icon}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Select a Station and open Scoring View
+        window.selectStation = function(stationId) {
+            selectedStationId = stationId;
+            selectedTeamId = null;
+            currentForm = { task: 0, teamwork: 0, morale: 0 };
+
+            const station = STATIONS.find(s => s.id === stationId);
+            const banner = document.getElementById('station-banner');
+            banner.className = `rounded-2xl p-4 text-white shadow-md flex items-center justify-between bg-gradient-to-l ${station.gradient}`;
+            document.getElementById('scoring-station-num').textContent = station.name;
+            document.getElementById('scoring-station-leaders').textContent = station.leaders;
+            document.getElementById('scoring-station-icon').textContent = station.icon;
+
+            navigateTo('scoring');
+            renderTeamSelector();
+            updateScoringFormVisibility();
+        };
+
+        // Render 4 Team buttons inside the Scoring Screen
+        function renderTeamSelector() {
+            const container = document.getElementById('team-selector');
+            if (!selectedStationId) return;
+
+            container.innerHTML = TEAMS.map(team => {
+                const isSelected = selectedTeamId === team.id;
+                const savedScore = scoresMap[`${selectedStationId}_${team.id}`];
+                const hasSaved = !!savedScore;
+
+                return `
+                    <button onclick="selectTeam('${team.id}')" class="relative rounded-2xl p-3 border-2 text-right transition btn-bounce ${team.bgLight} ${isSelected ? `${team.border} ring-4 ${team.ring} ring-opacity-30 scale-[1.02] shadow-md` : 'border-transparent hover:border-slate-200'}">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="w-4 h-4 rounded-full ${team.badge} shadow-sm"></span>
+                            ${hasSaved ? `<span class="text-xs font-extrabold bg-white/90 text-emerald-700 px-1.5 py-0.5 rounded-full shadow-sm">✅ ${savedScore.total}</span>` : ''}
+                        </div>
+                        <div class="text-sm font-extrabold ${team.text}">${team.name}</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Select a Team for scoring
+        window.selectTeam = function(teamId) {
+            selectedTeamId = teamId;
+            const existing = scoresMap[`${selectedStationId}_${teamId}`];
+
+            if (existing) {
+                currentForm = {
+                    task: existing.task || 0,
+                    teamwork: existing.teamwork || 0,
+                    morale: existing.morale || 0
+                };
+                document.getElementById('editing-badge').classList.remove('hidden');
+            } else {
+                currentForm = { task: 0, teamwork: 0, morale: 0 };
+                document.getElementById('editing-badge').classList.add('hidden');
+            }
+
+            renderTeamSelector();
+            updateScoringFormVisibility();
+            renderScoreButtons();
+            updateLiveTotal();
+        };
+
+        function updateScoringFormVisibility() {
+            const formContainer = document.getElementById('scoring-form-container');
+            const prompt = document.getElementById('select-team-prompt');
+            if (selectedTeamId) {
+                formContainer.classList.remove('hidden');
+                prompt.classList.add('hidden');
+            } else {
+                formContainer.classList.add('hidden');
+                prompt.classList.remove('hidden');
+            }
+        }
+
+        // Render selectable number buttons for each parameter
+        function renderScoreButtons() {
+            const renderGroup = (containerId, field, max, activeClasses) => {
+                const container = document.getElementById(containerId);
+                let html = '';
+                for (let i = 1; i <= max; i++) {
+                    const isActive = currentForm[field] === i;
+                    html += `
+                        <button onclick="setScoreValue('${field}', ${i})" class="score-btn py-3.5 rounded-xl text-xl font-extrabold border-2 ${isActive ? `${activeClasses} selected` : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}">
+                            ${i}
+                        </button>
+                    `;
+                }
+                container.innerHTML = html;
+            };
+
+            renderGroup('score-task', 'task', 5, 'bg-indigo-600 border-indigo-600 text-white');
+            renderGroup('score-teamwork', 'teamwork', 3, 'bg-emerald-500 border-emerald-500 text-white');
+            renderGroup('score-morale', 'morale', 2, 'bg-pink-500 border-pink-500 text-white');
+        }
+
+        window.setScoreValue = function(field, value) {
+            currentForm[field] = value;
+            renderScoreButtons();
+            updateLiveTotal();
+        };
+
+        function updateLiveTotal() {
+            const total = currentForm.task + currentForm.teamwork + currentForm.morale;
+            document.getElementById('live-total').textContent = total;
+        }
+
+        // Save score to Firestore
+        window.saveCurrentScore = async function() {
+            if (!selectedStationId || !selectedTeamId) return;
+
+            if (currentForm.task === 0 || currentForm.teamwork === 0 || currentForm.morale === 0) {
+                showToast('אנא בחרו ניקוד בכל 3 הפרמטרים', true);
+                return;
+            }
+
+            const btn = document.getElementById('save-score-btn');
+            btn.disabled = true;
+
+            const total = currentForm.task + currentForm.teamwork + currentForm.morale;
+            const docId = `${selectedStationId}_${selectedTeamId}`;
+            const payload = {
+                stationId: selectedStationId,
+                teamId: selectedTeamId,
+                task: currentForm.task,
+                teamwork: currentForm.teamwork,
+                morale: currentForm.morale,
+                total: total,
+                updatedAt: Date.now()
+            };
+
+            try {
+                // Update local state immediately for snappy UX
+                scoresMap[docId] = payload;
+
+                if (db && currentUser) {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'scores', docId);
+                    await setDoc(docRef, payload);
+                }
+
+                showToast('הניקוד נשמר בהצלחה!');
+                renderAllDynamicUI();
+            } catch (err) {
+                console.error('Save error:', err);
+                showToast('אירעה שגיאה בשמירה, נסו שוב', true);
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        // Render Leaderboard sorted by Total Score
+        function renderLeaderboard() {
+            const container = document.getElementById('leaderboard-list');
+            const totalEntries = Object.keys(scoresMap).length;
+            document.getElementById('total-entries-count').textContent = totalEntries;
+            document.getElementById('progress-bar').style.width = `${Math.round((totalEntries / 16) * 100)}%`;
+
+            const ranked = TEAMS.map(team => {
+                let sum = 0;
+                const stationScores = STATIONS.map(st => {
+                    const entry = scoresMap[`${st.id}_${team.id}`];
+                    const val = entry ? entry.total : null;
+                    if (val !== null) sum += val;
+                    return { stationId: st.id, val };
+                });
+                return { team, sum, stationScores };
+            }).sort((a, b) => b.sum - a.sum);
+
+            const medals = ['🥇', '🥈', '🥉', '4️⃣'];
+
+            container.innerHTML = ranked.map((item, idx) => {
+                const { team, sum, stationScores } = item;
+                const isFirst = idx === 0 && sum > 0;
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border-2 ${isFirst ? 'border-amber-300 ring-2 ring-amber-100' : 'border-slate-100'} space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl w-8 text-center">${medals[idx]}</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-4 h-4 rounded-full ${team.badge} shadow-sm"></span>
+                                    <span class="text-lg font-extrabold text-slate-800">${team.name}</span>
+                                </div>
+                            </div>
+                            <div class="text-left">
+                                <span class="text-2xl font-extrabold text-indigo-700">${sum}</span>
+                                <span class="text-xs font-bold text-slate-400">/ 40</span>
+                            </div>
+                        </div>
+
+                        <!-- Station breakdown grid -->
+                        <div class="grid grid-cols-4 gap-2 pt-2 border-t border-slate-100">
+                            ${stationScores.map((s, sIdx) => `
+                                <div class="rounded-xl p-1.5 text-center ${s.val !== null ? 'bg-indigo-50/70 text-indigo-900' : 'bg-slate-50 text-slate-400'}">
+                                    <div class="text-[10px] font-bold">תחנה ${sIdx + 1}</div>
+                                    <div class="text-sm font-extrabold">${s.val !== null ? s.val : '-'}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAllDynamicUI() {
+            renderStationsGrid();
+            if (selectedStationId) {
+                renderTeamSelector();
+            }
+            renderLeaderboard();
+        }
+
+        // Navigation Handler
+        window.navigateTo = function(view) {
+            const viewHome = document.getElementById('view-home');
+            const viewScoring = document.getElementById('view-scoring');
+            const viewLeaderboard = document.getElementById('view-leaderboard');
+            const headerBadge = document.getElementById('header-station-badge');
+            const navStations = document.getElementById('nav-stations');
+            const navLeaderboard = document.getElementById('nav-leaderboard');
+
+            // Hide all
+            viewHome.classList.add('hidden');
+            viewScoring.classList.add('hidden');
+            viewLeaderboard.classList.add('hidden');
+            headerBadge.classList.add('hidden');
+
+            if (view === 'stations') {
+                view = selectedStationId ? 'scoring' : 'home';
+            }
+
+            currentView = view;
+
+            if (view === 'home') {
+                selectedStationId = null;
+                selectedTeamId = null;
+                viewHome.classList.remove('hidden');
+                navStations.className = 'flex flex-col items-center justify-center py-2.5 text-indigo-600 font-bold transition btn-bounce';
+                navLeaderboard.className = 'flex flex-col items-center justify-center py-2.5 text-slate-400 font-bold transition btn-bounce';
+                renderStationsGrid();
+            } else if (view === 'scoring') {
+                viewScoring.classList.remove('hidden');
+                headerBadge.classList.remove('hidden');
+                navStations.className = 'flex flex-col items-center justify-center py-2.5 text-indigo-600 font-bold transition btn-bounce';
+                navLeaderboard.className = 'flex flex-col items-center justify-center py-2.5 text-slate-400 font-bold transition btn-bounce';
+            } else if (view === 'leaderboard') {
+                viewLeaderboard.classList.remove('hidden');
+                navStations.className = 'flex flex-col items-center justify-center py-2.5 text-slate-400 font-bold transition btn-bounce';
+                navLeaderboard.className = 'flex flex-col items-center justify-center py-2.5 text-indigo-600 font-bold transition btn-bounce';
+                renderLeaderboard();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // Toast Helper
+        let toastTimer = null;
+        function showToast(msg, isWarning = false) {
+            const toast = document.getElementById('toast');
+            const toastInner = toast.firstElementChild;
+            document.getElementById('toast-message').textContent = msg;
+
+            toastInner.className = `${isWarning ? 'bg-amber-600' : 'bg-emerald-600'} text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-sm flex items-center gap-2 whitespace-nowrap`;
+
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4');
+            }, 2500);
+        }
+
+        // Reset Modal Helpers
+        window.openResetModal = function() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeResetModal = function() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.confirmResetAll = async function() {
+            const btn = document.getElementById('confirm-reset-btn');
+            btn.disabled = true;
+            btn.textContent = 'מאפס...';
+
+            try {
+                const keys = Object.keys(scoresMap);
+                if (db && currentUser) {
+                    const deletePromises = keys.map(docId =>
+                        deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'scores', docId))
+                    );
+                    await Promise.all(deletePromises);
+                }
+                scoresMap = {};
+                currentForm = { task: 0, teamwork: 0, morale: 0 };
+                selectedTeamId = null;
+                renderAllDynamicUI();
+                showToast('כל התוצאות אופסו בהצלחה');
+            } catch (err) {
+                console.error('Reset error:', err);
+                showToast('שגיאה באיפוס התוצאות', true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'כן, אפס הכל';
+                closeResetModal();
+            }
+        };
+
+        // Initial Render & Firebase Boot
+        renderAllDynamicUI();
+        initFirebase();
+    </script>
+</body>
+</html>
